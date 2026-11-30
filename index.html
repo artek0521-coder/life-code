@@ -296,7 +296,11 @@ $("life").scrollIntoView({behavior:"smooth",block:"start"});
 // 分享：手機原生分享、LINE、Facebook、複製連結（只分享命數，不包含生日）
 function pageUrl(){return location.href.split("#")[0].split("?")[0]}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1800)}
-function copyText(s){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s);return new Promise(function(ok,no){var a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")?ok():no()}catch(e){no(e)}document.body.removeChild(a)})}
+function oldCopy(s){var a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
+function copyText(s){
+  var fallback=function(){if(oldCopy(s))return;window.prompt("請長按或按 Ctrl+C 複製：",s);throw 0};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s).catch(fallback);
+  return new Promise(function(ok,no){try{fallback();ok()}catch(e){no(e)}})}
 function shareBar(el,label,text){
   var url=pageUrl(),h='<span>'+label+'</span>';
   if(navigator.share)h+='<button type="button" class="sb" data-a="native">⤴ 分享</button>';
@@ -306,7 +310,7 @@ function shareBar(el,label,text){
   el.innerHTML=h;
   el.onclick=function(e){var b=e.target.closest("button");if(!b)return;
     if(b.dataset.a==="native")navigator.share({title:"生命密碼計算器",text:text,url:url}).catch(function(){});
-    if(b.dataset.a==="copy")copyText(text+" "+url).then(function(){toast("已複製連結")},function(){toast("無法複製，請手動複製網址")})}}
+    if(b.dataset.a==="copy")copyText(text+" "+url).then(function(){toast("已複製連結")},function(){})}}
 shareBar($("shareSite"),"分享這個網站","生命密碼計算器：輸入生日，看見你的命數、天賦連線與流年");
 
 // 淺色／深色切換：自動 → 淺色 → 深色
