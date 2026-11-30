@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生命密碼計算器</title>
+<meta name="description" content="輸入西元出生年月日，計算生命密碼命數、九宮格天賦連線、缺數補強、隱形連線與流年。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="生命密碼計算器">
+<meta property="og:description" content="輸入西元出生年月日，看見你的命數、九宮格天賦連線、缺數補強與流年。">
+<meta property="og:locale" content="zh_TW">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121a" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("lc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#f6f3ee;--card:#ffffff;--soft:#f4f0f9;--tx:#26211c;--mu:#6c645a;--ac:#6e45a0;--ac2:#a87a2e;--ln:#e6dfd4;--on:#ffffff;--sh:0 1px 2px rgba(38,33,28,.05),0 6px 20px rgba(38,33,28,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14121a;--card:#1d1a25;--soft:#252032;--tx:#eeeaf4;--mu:#a59eb2;--ac:#c4a3ec;--ac2:#e2bb73;--ln:#302a3d;--on:#17131f;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14121a;--card:#1d1a25;--soft:#252032;--tx:#eeeaf4;--mu:#a59eb2;--ac:#c4a3ec;--ac2:#e2bb73;--ln:#302a3d;--on:#17131f;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow-x:hidden}
+main{max-width:960px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:flex-end}
+.theme{background:var(--card);color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500;cursor:pointer}
+.theme:hover{color:var(--tx)}
+header.hero{text-align:center;padding:8px 0 4px}
+h1{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;font-size:clamp(28px,6vw,40px);letter-spacing:.06em;margin:4px 0 6px}
+.dots{display:flex;justify-content:center;gap:8px;margin:0 0 10px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:20px;box-shadow:var(--sh);min-width:0}
+h2{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;font-size:20px;margin:0 0 12px;color:var(--ac);display:flex;align-items:center;gap:8px}
+h3{font-size:17px;margin:14px 0 2px}
+.intro{max-width:560px;margin:0 auto}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+form label{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu);font-weight:500}
+input,button{font:inherit}
+input[type=date]{padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:18px;min-height:52px;width:100%}
+input[type=date]:focus{outline:2px solid var(--ac);outline-offset:1px}
+.go{flex:1 1 120px;min-height:52px;background:var(--ac);color:var(--on);border:0;border-radius:12px;cursor:pointer;font-weight:700;font-size:17px;padding:0 20px}
+.go:hover{filter:brightness(1.08)}
+.go:focus-visible,.theme:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#res{display:none;margin-top:16px;gap:16px;grid-template-columns:minmax(0,1fr)}
+#res.show{display:grid}
+@media (min-width:880px){#res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.full{grid-column:1/-1}}
+.big{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.num{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:52px;font-weight:700;color:#fff;flex:none;text-shadow:0 1px 3px #0005;box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--ln)}
+.num.white{background:#fff!important;color:#2b2620;text-shadow:none;box-shadow:inset 0 0 0 2px #e2dccf,0 0 0 6px var(--card),0 0 0 8px var(--ln)}
+.who b{font-size:22px}
+.chain{display:inline-block;margin-top:4px;font-size:15px;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--tx);padding:2px 10px;border-radius:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--ln);font-size:14px;margin:4px 6px 4px 0}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:10px;justify-content:center}
+.cell{aspect-ratio:1;border-radius:14px;border:1.5px dashed var(--ln);display:flex;align-items:center;justify-content:center}
+.cell.on{border:1px solid var(--ln);background:var(--soft)}
+.d{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mu);opacity:.7}
+.cell.on .d{color:var(--tx);font-weight:700;opacity:1}
+.zero{display:flex;justify-content:center;margin-top:10px}
+.zero .cell{width:min(96px,calc((100% - 20px)/3))}
+.note{text-align:center;margin:10px 0 0}
+ul{margin:0;padding-left:20px}li{margin:10px 0}
+.list{list-style:none;padding:0}
+.list>li{padding:12px 0;border-top:1px solid var(--ln);margin:0}
+.list>li:first-child{border-top:0;padding-top:0}
+.pill{display:inline-block;min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac);background:var(--soft);border-radius:8px;padding:0 8px;margin-right:6px}
+.kind{font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:0 8px;margin-left:6px;white-space:nowrap}
+.mu{color:var(--mu);font-size:14.5px}
+.lead{color:var(--mu);font-size:14.5px;margin:-4px 0 10px}
+.src{color:var(--mu);font-size:13.5px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.flow{border-top:1px solid var(--ln);padding-top:12px;margin-top:14px}
+.flow p{margin:8px 0}
+.when{font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums}
+.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding-left:40px;margin:0 0 16px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.kv{margin:14px 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+.kv dt{font-weight:700;white-space:nowrap;color:var(--ac2)}.kv dd{margin:0}
+@media (max-width:520px){.kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:10px}.card{padding:16px;border-radius:16px}}
+.oil{border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--soft)}
+.oil summary{cursor:pointer;font-weight:600;list-style-position:outside}
+.oil ul{list-style:none;padding:0;margin-top:6px}
+.oil li{margin:6px 0;padding-left:0}
+.code{display:inline-block;font-size:12.5px;line-height:1.5;padding:0 7px;border-radius:6px;border:1px solid var(--ac);color:var(--ac);font-variant-numeric:tabular-nums;margin-right:4px}
+.fa{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0}
+.fa b{color:var(--ac)}
+footer{text-align:center;color:var(--mu);font-size:14px;margin:28px 0 8px}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.share.center{justify-content:center}
+.share span{font-size:14px;color:var(--mu);margin-right:2px}
+.sb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none}
+.sb:hover{border-color:var(--ac)}
+.sb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sb i{width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){#res.show>.card{animation:up .35s ease both}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><button type="button" class="theme" id="theme" aria-label="切換淺色／深色模式">◐ 自動</button></div>
+<header class="hero">
+<h1>生命密碼</h1>
+<div class="dots" aria-hidden="true"><i style="background:#d93b3b"></i><i style="background:#ee8a2b"></i><i style="background:#e0b800"></i><i style="background:#3d9a52"></i><i style="background:#2f7ed8"></i><i style="background:#3a3fa8"></i><i style="background:#8a4fc4"></i><i style="background:#c9962b"></i><i style="background:#fff;box-shadow:inset 0 0 0 1px #0003"></i></div>
+<p class="sub">輸入西元出生年月日，看見你的命數、天賦連線與流年</p>
+</header>
+<div class="card intro">
+<form id="f"><label for="d">西元出生年月日<input type="date" id="d" min="1900-01-01" required></label><button type="submit" class="go">開始計算</button></form>
+</div>
+<div id="res">
+<section class="card full" id="life"></section>
+<section class="card"><h2>九宮格（生日圖）</h2><div class="grid" id="grid"></div><div class="zero" id="zero"></div><p class="mu note">數字出現幾次就畫幾個圈</p></section>
+<section class="card"><h2>缺數與補強</h2><div id="miss"></div></section>
+<section class="card full"><h2>天賦連線</h2><p class="lead">大連線代表一個人的基本性格，小連線代表個人的人際關係。</p><div id="lines"></div></section>
+<section class="card full" id="plane" style="display:none"><h2>隱形連線（空格平面）</h2><p class="lead">空格平面的力量最強，必須經過歷練才會獲得。</p><div id="planeb"></div></section>
+<section class="card full" id="flow"></section>
+<section class="card full" id="boost"></section>
+</div>
+<footer><div class="share center" id="shareSite"></div><p>內容僅供自我探索與娛樂參考，不構成任何專業建議。</p></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<script>
+/* ===== 資料（取自簡報原文） ===== */
+// 號數：名稱、代表語、六大表徵、顏色、幸運色
+var N={
+1:{name:"開創數",title:"從無到有的開創者",six:"獨立，自主，有自信，創新，主觀，愛面子",hex:"#d93b3b",color:"紅色"},
+2:{name:"溝通數",title:"重視美感的演員",six:"協調，整合，可合夥，分工，合作，重細節",hex:"#ee8a2b",color:"橘色"},
+3:{name:"創意數",title:"很有創意的兒童",six:"機智，溝通，多才藝，創新，樂觀，孩子氣",hex:"#e0b800",color:"黃色"},
+4:{name:"穩定數",title:"重視秩序的求生者",six:"穩健，執行，負責任，愛家，固執，專業精",hex:"#3d9a52",color:"綠色"},
+5:{name:"自由數",title:"尋求自由的「折騰家」",six:"社交，求知，表達強，積極，自由，愛冒險",hex:"#2f7ed8",color:"藍色"},
+6:{name:"關懷數",title:"以家人為重的孝子賢孫",six:"奉獻，助人，求完美，和諧，安撫，重情義",hex:"#3a3fa8",color:"寶藍（靛藍）色"},
+7:{name:"真理數",title:"尋找真理的007",six:"理性，內斂，求真理，敏銳，真摯，好分析",hex:"#8a4fc4",color:"紫色"},
+8:{name:"理財數",title:"白手起家的天生老闆",six:"率直，主控，肯行動，務實，認真，有遠見",hex:"#c9962b",color:"金色（事業）、粉紅色（桃花）"},
+9:{name:"智慧數",title:"與世無爭的夢想家",six:"慈悲，執著，可塑性高，空想，付出，重人本",hex:"#ffffff",color:"白色"}};
+
+// 號數完整內容：象徵符號、個性、正面心性、負面心性、口號、特質、人生課題、適合職業
+var D={
+1:{sym:"太陽，虛空中的一個點",per:"一個衝鋒陷陣，帶頭怒吼的統帥",pos:"強烈自我，獨立自主，勇往直前，有擔當，自信，開創，擁有直覺力",neg:"一意孤行，自付，固執，自尊心強，霸道，不易溝通，自卑感，好勝，孤僻",slogan:"不領先，毋寧死",trait:"具有從無到有的創造力，是創意型的藝術家，對事有耐性，對人沒耐性，有領導統合力，行動快速，不拖泥帶水，會自動自發找目標，追求新知，跟隨潮流，有主見，喜歡自己下決定，做事積極。",job:"白手起家，發明家，藝術工作，獨資企業，老師，領導者，主管，個人工作室"},
+2:{sym:"兩個點形成一線",per:"一個默默支持，並能幫助老闆的好幕僚",pos:"配合度高，懂得與人合作，互動性佳，分析力，觀察力強，善於處理細節，真假分辨能力強",neg:"依賴性高，消極，無法做決定，敏感，太在乎細節，狡詐，矛盾",slogan:"不討價，毋寧死",trait:"具有同情心善解人意，對人的整合力不錯，適合分工合作，不會搶，害羞，不善與人爭辯，悶騷（與不熟的人很拘謹…），福星，愛將，旺夫，外緣好，膽大心細，敏感，體貼。",job:"合夥人，第二把手，助理，秘書，手藝專家，分析師，檢察官，演員，律師，法官，記者，警察，偵探，技術員"},
+3:{sym:"三角形",per:"一個腦袋裡，有許多創意的理想家",pos:"活力充沛，聰明，直覺力強，好學，堅持，表達力佳，多才多藝，敏銳，容易把內心想法表達出來，細心，改革力強，統合性強，擁有直覺力，創發力",neg:"博而不精，易受外界吸引，過於敏感，固執，任性，脫序，隨性，迷糊，不在意，不善溝通表達，無法接受批評，固執，驕縱，自以為是",slogan:"無創意，毋寧死",trait:"多才多藝，常常只學一半，都與賺錢無關，能化繁為簡，溝通表達力好，開心果，有自己的審美觀，愛美，適合業務工作，聰明，天馬行空，太理想化，無可救藥的樂觀，遇問題若無法解決就放爛。點子王，熱心雞婆，重朋友，敏感，直來直往，創意，行動，歡樂，積極，自信，社交。",job:"外交官，公關發言人，設計師，美容師，講師，心理諮商師，仲介，貿易商，業務，幼教，顧問，美麗型事業"},
+4:{sym:"四方形",per:"一個要求按照SOP做事的執行長",pos:"條理分明，任勞任怨，行事有計劃，充滿毅力，勤能補拙，務實，情緒穩定，擅長找到變通的方法並精益求精",neg:"太過保守，不敢突破，不願成長，缺乏競爭力，固執己見，無法接受新事物，自我保護意識太強，有時容易給人感覺自私",slogan:"不實用，毋寧死",trait:"「師」字輩最多，一步一步來，講究秩序節奏及完整性，組織力強，分配井然有序適合當執行者，有責任感，喜歡穩定，最有家庭觀念，對事理性，對人感性，很務實，一板一眼，重程序，忠誠，有條有理，做事效率，自律，助人。",lesson:"學習大膽假設小心求證後放手去做，願意接受人生中各種不同的改變，並勇於承擔風險。",job:"數學家，會計師，公家機關，分析師，規劃師，顧問，中高階主管，保險業，管理工作…需要證照，執照的工作，營造，建築，土地測量"},
+5:{sym:"五角星",per:"一個可以影響整個社會的演說家",pos:"有正義感，勇於改變現狀，行銷高手，人際關係好，熱情，公關能力強，執行力佳",neg:"衝動，不敢承諾，不定性，自私，太愛自由而忽略該承擔的事，逃避",slogan:"不有趣，毋寧死",trait:"有推廣能力，但有時話太多，注重自由與靈感，對人沒戒心，喜愛冒險，挑戰，害怕承諾壓力及束縛，易一見鍾情，精明幹練，懂得善用天賦，情場高手。異性緣好，不喜歡被嘮叨，被約束，自我意識強，聰明伶俐，適應力強，對有興趣的事學習快速，危機意識強烈，喜歡交朋友，愛往外跑。",job:"自由創作業，SOHO族，旅遊業，心靈導師，冒險家，行銷業務，移民事業，背包客"},
+6:{sym:"六芒星",per:"一個願意去貧民窟教書的老師",pos:"喜歡與人互動，熱心表達慾強，對他人感受和需求很在乎也很敏感，很關心他人的觀感，非常貼心，懂得照顧和關懷他人，喜歡承擔責任，解決問題的能力有一套",neg:"有時負責過度和關心過度，會演變成一種霸道行為，表面和氣，但其實別有用心，易受他人影響造成觀點扭曲",slogan:"不做夢，毋寧死",trait:"重情重義，容易原諒別人，不會拒絕，不爭鬥，感性，追求真愛，品味不錯，重視承諾，溫和親切，有同情心愛心，以犧牲奉獻為天職。具有愛心，耐心，持續力，療癒力，美的化身，孝順，同理心，完美主義，愛哭，值得信任依賴，有責任感，熱情關懷人，適合教職。",job:"和美有關的任何行業，服務業，醫生，護士，醫療界，愛心志工，醫師，療癒師，治療師，諮商師，幼教工作，基金會，福利事業，義工，志工，精品業"},
+7:{sym:"彩虹",per:"一個整天關在實驗室做研究的科學家",pos:"深思熟慮，善分析，理性，特別瞭解萬事萬物的真理和精義",neg:"孤傲，優柔寡斷，守株待兔的心態而導致懶惰，不思振作，喜歡控制他人及事務而使個性顯得陰暗面，變得專橫，無理，自私，情緒化",slogan:"不專業，毋寧死",trait:"生命力強，7越多越冷靜，重禮數，不欠人情，質疑主觀，愛問為什麼，洞察力強，深思熟慮，愛恨分明，易對人有成見，不喜歡佔人便宜，不感情用事，對人比較有意見，不容易相信任，一但相信它就深信不疑。",lesson:"學習接受事實，遇到挫折勇於面對，別像鴕鳥一樣把頭埋進沙中，學習主動。",job:"與知識有關的行業，律師，檢察官，哲學家，顧問，研究員，出版業，書店，心靈導師"},
+8:{sym:"無限大符號",per:"一個不放棄任何機會賺錢（權力）的生意人",pos:"好勝心強，務實，天生的商業頭腦和公關能力，善於廣結善緣，以便有朝一日出人頭地，有名有勢，看得出人事物背後的潛能和力量，個性討喜，對金錢與數字特別有概念，常能把小生意變成大事業",neg:"現實，權力掌控慾望強，不會把內心真正的想法說出來，甚至是以欺瞞的手段博得名利，常因而付出慘痛的代價，非常利益導向",slogan:"給我數字，其餘免談",trait:"肯行動，是真正的實踐家，討厭光說不練的人，有生意頭腦，很懂將本求利，外柔內剛，行動力強，掌控支配慾很強，好勝，鬥志強，不誇張，實在做事，果決有魄力，有眼光有格局，不怕挑戰，自我管理強，但忌太獨斷獨裁，覺察力強。",job:"投資型，金融行事業，自行創業當老闆，理財規劃師，財經分析師，軍職，商業間諜，政治家，政客"},
+9:{sym:"萬花筒",per:"一個夢想有一天世界和平的慈善家",pos:"有犧牲奉獻的精神，家庭觀念重，有智慧，聰明絕頂，學習和理解能力都很強，想像力豐富，但須行動來實現夢想，潛力無窮，仗義執言",neg:"慵懶想多做少，有知識但好做夢，不切實際，感覺孤單，過於完美化",slogan:"不利他，毋寧死",trait:"喜歡付出為理念而做，感性，身心靈聚合，有宗教緣，像黏土可塑性強，善危機處理，協調力最強，後天學習很重要，為宗教服務犧牲，燃燒自己照亮別人，有激勵他人的潛能，喜服務他人，常受人敬仰，慈悲奉獻，服務熱忱，大愛無私，利人利己，格局大，組織力強，和善親切。",job:"電腦資訊業，身心靈領域的志工，宗教靈修事業，禮儀師，教授，學者，顧問"}};
+
+// 流年事業（159）、感情（258）、財運（1478）、其他（3、6）
+var LOVE_NOTE="多出去參加聯誼，避免在事業年時出去。";
+var FA={
+1:[["事業","重新開始年","重新布局機會變多，升官機會，好好規劃，定位清楚，設定目標，達成計畫。多聽貴人的指引，放下自己的主見，虛心受教，多評估多接觸，找到適合自己的方向與目標。"],["財運","時代潮流財","所以要隨時接受新知，跟著流行走，不要墨守成規，要主動積極尋找讓自己賺大錢的機會，多學習進修有關理財置產的訊息，會有財富增加的機會。"]],
+2:[["感情","桃花伴侶年","未婚者今年桃花朵朵開，有機會遇到真命天子，多參加社交聯誼或透過朋友介紹。屬正緣，男或女，有一方走到流年2就算。已婚者今年兩性互動要多一點耐心，例如一些小事情的意見不合，所以輕聲細語是必要的態度，多體諒對方就沒事了。"]],
+3:[["其他","人緣年","流年3是人緣年，一個緣份的輪替年，也是活力年，將有新能量的注入，流年3你會發現，老朋友離去，結交新朋友，所以不必太傷感，要在這一年積極拓展人脈，累積人脈，廣結善緣，也是口才年，如果原來口語表達能力較弱的人，建議可以多進修關於溝通表達方面的課程提升說話技巧，相對的也在提醒我們減少口舌是非，所以#3多拓展人際關係，多說好話。"]],
+4:[["財運","理財置產年","這一年明顯很想理財置產，所以長期投資是首選，今年如果收入有增加，切不可做不當（不熟）的投資，將會有損財的機會，所以一定要務實賺錢，如果今年收入未增加，你就要檢討是不是自己行動力不足，目標不明確，沒有按部就班，執行每天的計畫。"]],
+5:[["事業","轉變年","心態行動都要改變，跑得愈遠愈好，勞碌是好的。廣結更多善緣，記得也要照顧身體，適當休息，自我意識不要太強，接受調整修正。1～9年的中間轉盤非常重要，要更主動積極做好每一件事。"],["感情","共組家庭年","未婚者今年桃花屬遠方或遠距離戀情，經歷流年1～4到今年有點想共組美滿的家庭，如果男或女其中一位有走到5就可以了。已婚者，今年會比較忙碌，忙中偷閒要照顧家庭，多旅遊有益於兩性的和諧。"]],
+6:[["其他","病蟲害年","流年6是病蟲害年，無論公事，私事，都是比較辛苦勞碌的一年。時常沒來由的覺得心情煩躁，因為6太有愛心，不懂得拒絕，所以不論事業或感情都是相對付出較多年，因為喜歡幫助別人，又不懂拒絕，財運部分也是破財的一年，所以謹守本分，不要承擔超出自己能力範圍的事情。"]],
+7:[["財運","專業智慧財","今年多進修學習，助長本業的專業領域，貴人星降臨，長官緣好，有機會升官發財，唯一注意避免口舌是非，多說好話，多行善佈施，多花點錢在學習上，今年也比較喜歡獨行，不喜歡太多人的地方，所以今年功課是如何在專業領域更強大，抱緊貴人，遠離小人，小心求證勿質疑，跟著直覺走就對了。"]],
+8:[["感情","喜事年","未婚者注意有工作場合的桃花或條件不錯的對象，都屬於可辦喜事的一年，男或女友走到流年8都算。已婚者，今年財星不錯，多做一些理財的投資，將有不錯的報酬。"],["財運","豐收年","事業如經歷過流年1～7的磨鍊，有機會大豐收，財運亨通，接大單，流年8是一個吉星高照年，一掃創業至今的磨考，終於能嗅到成功的味道，多布局，多加把勁，成功在不遠處，今年錢在追著你跑，如果是今年才創業，那就必須有耐性等待豐收。"]],
+9:[["事業","沉澱反省年","9年一輪迴，到了這一年一定要檢討得失，冷靜思考，把好的維持，不好的做修正。今年的事業是天賜良緣，多行善佈施，有益於明年走1的善緣不斷。"]]};
+
+// 建議用油：[精油, 編號, 作用]（編號照簡報原文）
+var O={
+1:{name:"開創數",e:"增加領導開創的能量",l:[["玫瑰草","085","化狂亂幻想為旺盛活力"],["葡萄柚","023","激發自尊，增加幽默感"],["歐白芷根","040","愚公移山，元氣淋漓"],["野地百里香","142","冒險犯難，開創新天地"],["百里酚百里香","143","厭倦功成名就，另辟蹊徑"],["維吉尼雅雪松","173","提升自覺，肯定自我存在的價值"],["黑雲杉","034","反敗為勝，有擔當的肩膀"],["西洋蓍草","165","重建神話中的秩序，不再因為瞬息萬變的表象而搖擺"]]},
+2:{name:"溝通數",e:"增加溝通的能量",l:[["甜橙","024","進入甜美和諧的世界"],["馬鬱蘭","091","認清最大的勇氣在於接受自我"],["羅馬洋甘菊","051","挖掘出最深沈的恐懼，放在陽光下溶解"],["摩洛哥藍艾菊","168","為自己發聲，表現自我"],["檸檬","26","擺脫惡夢"],["丁香","137","化解無能為力、不如歸去之感"]]},
+3:{name:"創意數",e:"增加創意的能量",l:[["苦橙","025","開心"],["佛手柑","057","用歌聲驅走陰霾，用回味歡樂取代驚恐憂傷"],["桉油醇迷迭香","130","灑脫爽快，暢所欲言"],["萊姆","027","重拾對世界的好奇心"],["黑胡椒","047","突破傳統，創意泉湧"],["白千層","125","超越傳統，求新求變"],["沉香醇百里香","081","永不氣餒的童心"],["澳洲尤加利","122","一新耳目"]]},
+4:{name:"穩定數",e:"增加穩定的能量",l:[["檀香","180","雲淡風輕，山高水長"],["芳樟","079","得到可靠的支柱與陪伴"],["岩蘭草","182","從虛無縹緲的雲端返回堅實的地面，由虛擬拉回真實"],["膠冷杉","029","無力自主，客觀理性"],["歐洲赤松","032","不屈不饒，排除萬難"],["絲柏","037","反樸歸真，靜默自持"],["茶樹","090","不斷地壯大自我，迎接每一個挑戰"],["西洋蓍草","165","重建神話中的秩序，不再因為瞬息萬變的表象而搖擺"]]},
+5:{name:"自由數",e:"增加自由意念的能量",l:[["醒目薰衣草","056","宛如倘佯于普羅旺斯的陽光與空氣中"],["山雞椒","116","無視旁人的誤解或怠慢，隨和而輕鬆自在"],["馬鞭草酮迷迭香","156","興高采烈，太陽底下都是新鮮事"],["甜羅勒","094","在體制外優遊自得，不受操控"],["白千層","125","超越傳統，求新求變"],["苦橙葉","053","讓刻板的空間也能活潑起來"],["野馬鬱蘭","139","捨棄毫無營養的安逸生活，跳脫臼穴"],["薑","176","走出溫室，接受成長的苦樂"],["依蘭","174","生機盎然，朝氣蓬勃"]]},
+6:{name:"關懷數",e:"增加關懷的能量",l:[["摩洛哥玫瑰","069","沈浸於被愛的感受中，生命宛如含苞的花朵，一瓣一瓣綻放"],["阿拉伯茉莉","071","鼓勵與擴大同理心，寬容"],["安息香","061","真誠地關注，溫暖的問候"],["羅馬洋甘菊","093","親情的安慰，呼喚，保護"],["真正熏衣草","055","被無條件與絕對的愛包圍環繞"],["香蜂草","118","避免小題大作或為瑣事煩憂"],["小茴香","119","驅散縈繞不去的負面思緒"],["廣藿香","183","讓每個細胞傳唱「我愛你」"],["橙花","089","純潔無私的情誼，忠誠"],["依蘭","174","生機盎然，朝氣蓬勃"]]},
+7:{name:"真理數",e:"增加判斷的能量",l:[["快樂鼠尾草","147","秩序井然，神智清明"],["胡椒薄荷","092","慎思明辨，坦蕩磊落"],["熱帶羅勒","158","不論我們經歷過什麼，必定有某種無法理解，只能相信的終極意義"],["喜馬拉雅雪松","099","修復因漂泊而喪失的溝通能力，重新開啟與超我的連結"],["羅文莎葉","127","在一團混亂中理出頭緒"],["德國洋甘菊","166","無所不在的奧援"],["穗甘松","170","原諒所有的背叛與謊言"],["胡蘿蔔籽","181","發現一沙一世界，一花一天堂的美麗"],["迷迭香","130","灑脫爽快，暢所欲言"]]},
+8:{name:"理財數",e:"增加商業企圖的能量",l:[["中國肉桂","136","熱血正氣，驅邪避穢"],["肉豆蔻","60","看見遠景"],["岩蘭草","192","從虛無縹緲的雲端返回堅實的地面，由虛擬拉回真實"],["杜松漿果","035","掃除不潔或受迫害的感覺"],["檸檬尤加利","115","感受蒼茫的氣魄，不拘小節"],["豆蔻","131","處變不驚的危機處理能力"]]},
+9:{name:"智慧數",e:"增加夢想的能量",l:[["乳香</b> <span class=\"code\">044</span> <b>& 欖香酯","043","明天會更好的信念，捲土重來的勇氣"],["艾草","146","有助於編織夢想，培養憧憬"],["綠花白千層","14","如沐神恩，受到祝福與加持一般的心靈護衛"],["藏茴香","150","安於恬淡，不泣不求"],["沒藥","169","力挽狂瀾，扭轉不可收拾的局面"],["檸檬香茅","114","予平淡生活以適當刺激，體現休息是為了走更長遠的路"],["花梨木","078","心生慈悲，捐棄成見"]]}};
+
+// 缺數現象與補強色彩
+var M={
+1:["沒自信，不夠獨立，沒行動力","紅色（領導勇氣）"],
+2:["內心話不易表達（桃花晚或感情不易長久）","橘色（人際伴侶）"],
+3:["做事不夠堅持，表達力差","黃色（人緣口才）"],
+4:["心理較沒安全感，容易因事件花大錢","綠色（理財組織）"],
+5:["執行力差，想多做少","藍色（行動行銷）"],
+6:["不善與人互動","寶藍（持續力，六親緣分）"],
+7:["不太做思考，全憑感覺做事","紫色（貴人專業）"],
+8:["對於機會的掌控力較弱，愛請客，錢不易收回","金色（事業管理）、粉紅色（桃花）"],
+9:["缺乏同情心，對於別人的需求無動於衷","白色"],
+0:["對於時間，空間上的敏感度較弱",""]};
+
+// 天賦連線
+var L=[
+["123","美感藝術線／任性線","對於美學，藝術…相關的事物相當敏銳。","擁有此線的人，對事物極有主見，對人生也有清楚的期望和目標，且富有藝術氣息及創作天份，尤其是雙手的才藝。"],
+["456","完美組織線／完美主義","邏輯組織能力強，做事條理分明。","喜歡井然有序，擁有這條連線的人渴望知道事物的運作方式與原理，使他們善於解決問題，掌控局勢並組織建立秩序。其完美主義，愛乾淨的個性，使他們有潔癖，卻又常常覺得不夠完美。"],
+["789","貴人線／權勢高峰線","有貴人幫助，有計劃，企圖心，智慧又有人脈，成就大事業是絕對的。","迷戀具有強大力量的事物，許多有權有勢的人都擁有此線。天生的好運氣，常會有貴人相助，再加上有規劃目標，很容易達成目的。特別的是擁有此線的人，很有靈性，格外尊重宗教和哲學思維，也因此易受到靈異事務的影響。"],
+["147","物質充裕線／貪財線","物質豐富，充裕，理財力強，調錢容易，偏財運佳。","此連線的人會專注追求物質和金錢上的安全感，最終會走上極端把金錢當成人生最重要的目標。喜歡運動，注重性生活，只要有錢，單純的生活就能滿足，是個非常務實的人，但是如果過於執著錢財，會變得不易相處而拜金。"],
+["258","熱情表達連線／饒舌線","活潑，熱情，溝通，能很快與人打成一片，若又有6，容易有爛桃花。","具有能以文字言詞或其創作感動他人的能力。坦白及心直口快的個性，容易與人交心，卻也無意間傷害到他人。但他們卻認為坦白說出自己真實感受，總比不說好，易受情緒干擾。"],
+["369","聰明智慧線／空想線","聰明伶俐，有智慧，表達力佳。","擁有理想主義的思考，極高的學習能力及創意，凡事三思而後行，並且有想要創造新事物的衝動，並將事務具體化，概念化、美感化、藝術化的能力，但有時候想太多，將自己完全沈浸於自己的夢幻天地中而脫離現實。學習能力強，並會花許多時間思考，但執行力弱，喜歡活在理想國度中，較不願面對真實的世界，擁有這條線的人是開放而能接受新觀念的人，但萬一要他們改變理念，他們卻又是最固執的人。"],
+["159","工作事業線／執著線","樂在工作，積極努力求上進。","有這條連線的人會有強烈企圖心，想要擁有自己的獨立事業，或自創一套謀生之道，且熱衷埋首於工作之中以獲取自己想要的成就感。如果不工作或休假，會使得他們有罪惡感和沮喪感，在投入工作之餘，也不要忘了愛情，休閒，家庭甚至健康。他們希望能全然掌控人生中的大小事，屬於標準的工作狂。"],
+["357","最佳人緣線／小人線","最佳人緣，自信魅力，深受朋友，老闆，身邊同事喜愛。","擁有這條連線的人可以洞悉人們的內心真正的想法，能用較易使人接受的方式表達，呈現善於溝通成為行銷上的利器，同時也擁有極佳的人緣，但是需要獨處的時間與空間，而有時人緣線會讓人沈溺於名聲中，一但失去他人的注意力，便無法自處。這項威力強大的天賦可以施展於政界，甚至傳播媒體等等能接觸到廣大群眾的相關行業，所以有此連線的人有超強的群眾魅力，但對自己卻是始終保持神祕感。"],
+["24","靈巧變通線／詭詐線","圓融善巧，靈巧變通，反應快、舉一反三、具分析能力、見機行事。","此線能量是聰明、機智、精打細算，很會經營對自己有利的格局，有見風轉舵的特質，思慮周密，有計謀。通常他們能開闢財源，還能協助他人大發利市。有時他們會濫用這個能力，為了成功不惜欺詐瞞騙、鑽法律漏洞。有偏財、賭運。24有3：天生的辯才。"],
+["26","公平正義線／情意線（也看劫財、漏財）","關愛平衡，公平正義，熱心助人、好打抱不平、同理心…","重視人際和平的連線，發揮同理心到最高境界的連線，有親切和善的笑容，常為公益而忽略自己，最怕欠人情，是充滿愛的光環的天使，立志做好人，犧牲自己也無所謂。有公平待人線的人能替人著想，喜歡與人共事，待人和待己差不多，他們始終認為自己對別人比較好。向來待人寬厚勝於待己而不自覺，若別人未曾相對付出則令他們傷心，因為他們付出得太多了。"],
+["48","工作模範線／焦慮線","工作模範，工作非常有效率，四平八穩，是會創造最大績效的人。","有這條副線的人是可靠的朋友和員工，個性穩定樂於迎接改變和成長。但是他們卻為內心之翻攪所苦，一方面不願冒險，一方面又想成長，兩者無法平衡之下便產生焦慮。如果他們的解決方式不合法、不道德、不誠實，最終還是會招致失敗或嚐到苦果，這是8數的作用─怎麼收穫怎麼栽。"],
+["68","親切誠實線／隱藏感受線","誠實親切，樂於幫助顧客解決問題來完成生意。","有這條副線的人在乎別人，與情感有關，視人如親，雖然認為他人回饋得不夠，仍然不改初衷。以誠實親切自居，不懂得拍馬屁，不虛偽假套，讓人覺得和善正直可愛。但會隱藏內心感受及情緒，容易因內心與外在起衝突而有挫折感。"]];
+
+// 隱形連線（空格平面）
+var P={
+"147":["感覺平面","（只有2000後出生的小孩）不會把精神放在塵世物質上，不在乎物質，會去理解發覺真理，常會問：活著做啥？常探究真理。所以要大量閱讀，一點都不世俗。感覺去感受、理解、明瞭。有此平面的人他們往往不把太多注意力放在塵世物質方面，而會致力於學習與研究或從事獻身人類幸福的精神領域。"],
+"258":["敏感平面","有此平面表示十分注重情感，容易受到傷害，因為過於敏感重感情，所以不管是言語或行為都會輕易地傷害他們，其傷害要過很久的時間才會忘記。常扮演很好的聽眾，愛得很深，表現得也很溫柔，但對自己的情感世界保護得很小心，因為缺乏信心又處於不安全的心理世界中，會用許多方法掩蓋或顯示脆弱，自我保護是他們的本能。敏感平面的最大優點是當把全部精力和情感投入某項工作時簡直無法把他們拖出來。無桃花，無好人緣，太重感情，易受傷害，他是世界上最能理解人的人。初戀易結婚或很晚婚，要多磨練，因為不知如何與異性相處。"],
+"357":["視覺平面","在21世紀很常見，創造空間立體感知能力很強，對於建築，虛擬遊戲很上手，很能夠預測未來，容易進入藝術，宗教，物連網，空無的…工作。不太能融入世俗的社會。視覺平面代表強大的預見能力，是否能夠把這種能力運用在積極方面，完全有個人意志決定，而不是聽天由命。"],
+"369":["靈感平面","有此平面也是天才平面，較能全神貫注地運用於尋求自然界給予的知識力量，然後用自己的知識力量把自己奉獻給世界。他們喜歡獨處工作，在別人眼中會顯得有怪癖與保守。可感知宇宙大自然的話語，常活在自己的世界裡，別人不了解他，獨立性很強。他們常接受很多大自然的訊息，所以容易頭疼，脾氣差，適合安靜，不喜吵雜。（9很多圈靠睡覺，369空，腦力放電，情緒不穩時，可在公園跑步，腳接地氣，可以抱樹，但不能是榕樹，做夢非常準，因為是沒有業力來的）"],
+"456":["土星平面","土星意味著如何從變換，困苦中學會忍耐，是在教會人們如何面臨名譽，權力，經濟，人際關係方面，456構成的空白平面常常會有不幸福的童年，很早離異，父母關係間缺少理解或一方較為強勢，這樣的模式會延伸至自己所組的家庭。愛與被愛對土星平面的人同等重要，愛與鼓勵有很大的推動力，童年內心狀況是空虛的，我行我素，有此平面必須是在外面發展的，鼓勵父母要讓小孩外出，因為他的助力都是在外面的。工作、家庭會分開，不會把工作帶回家。"],
+"789":["奉獻平面","有此平面的人往往不被人理解，具有超潛意識。主意儘管得不到支持，仍會持之以恆發展自己的學識，不少此平面的人成為高科技創造發明的人，因此讓那個時代有高的科技水平，他們部分的精力都用於某種研究或追求自己的夢想，另一個特點是他們會用多餘的精力用於服務人類。他們閱讀文字，閱讀的能力很慢，有障礙，但是對文字的解密很快。"]};
+
+// 流年：時期、寓意、重點、幸運色
+var F={
+1:{p:"播種期",c:"紅色",t:["是一個重新開始佈局的一年，代表一個新的開始，就像一顆新的種子要播種在生命的土地上，為日後的收獲與否作準備，走1號流年表示這是個充滿重新再來的信心，要把握機會設定目標往這個方向前進，有許多機會點讓自己選擇，機會多但要設定方向和目標，一個從事業務的人逢1號流年就會有許多賺錢的機會。","這一年也會有很多的決定，而且會影響你接下來的八年，因此要有勇氣並冷靜的做出對的選擇，以前猶豫不決的選擇現在要一馬當先做以前不敢下的決定，如果能夠抓住機會，未來的八年，你的人生將進入一個全新的狀態，工作，健康，金錢，感情…等等都提醒走1號流年的你該做一個決定了。","這是個轉化自己的一年，對於任何的改變都要維持熱情活力，順勢而為就對了！"],n:"#1是種子被土蓋着，但已經脫離9的迷惘，有很多新的機會。"},
+2:{p:"灌溉期、蟄伏期",c:"橙色",t:["播種之後總要花一些時間等待，這一年最重要的事就要有更多的耐心，靜觀其變，但有許多的改變都是不動聲色默默進行，表面上看似沒太大動靜，卻是在為下一年的忙碌作準備，所以多花點時間思考和進修，多參考成功者的觀念和思維，整頓自己積習已久的舊觀念。","今年也比較容易情緒化，所以能夠讓自己有時間安靜下是必要的，不要把自己的負面情緒發洩到別人身上，應該多與他人分享，並藉由良好的互動與合作關係得到他人的幫助。"],n:"#2是剛發出的嫩芽，是女性的力量，會有貴人，結婚生小孩，紅鸞心動的年。"},
+3:{p:"萌芽期",c:"黃色",t:["前兩年所播的種子要發芽破土而出了，這是一個充滿生命力並忙碌的一年。","這是一個適合靠口才和表達拓展事業和能力的機會年，這一年精力旺盛，點子和創意源源不絕，會很想有一個管道來表達自己的想法和理念，因為敢於突破和表達，所以更容易吸引機會找上門讓你得以充分的發揮，心情也會變得樂觀開朗，社交活動也會比往年多一些。","但要注意說話的態度，注意口舌是非，不要因為一時的口不擇言而壞了上門的好事。"],n:"#3跟開展有關：到處跑，出國易有爛桃花，貴人，易口舌是非，是競爭年，要充實自己，可買新車，新鞋，去保養車子，買賣車子…"},
+4:{p:"紮根年",c:"綠色",t:["發芽之後的種子慢慢往下紮根到泥土中，非常需要穩定與安全感，這是九年循環中最重要的一年，每到4號年就會因為外來的壓力和內在的調整而萌生新的想法。","這一年需要安定和踏實的過生活，在家庭生活和事業上的責任感更多了，也更忙碌了些，身不忙心也很忙，一再找機會要調整至更好的方向。"],n:"#4枝幹＆根：22/4與國外，遠方有關，搬家至很遠的地方，可出國玩順便賺錢，企業可以招人，紮根，受僱的人可以進修學習。"},
+5:{p:"轉變期、繁衍期",c:"藍色",t:["前4年一直在努力耕耘，發芽的種子已經生根並逐漸茁壯成長中，這一年可以稍微放鬆一下了，隨之而來的，某個心態上與物質上轉變的時機，會想要出去走一走，所以交到新朋友和新鮮事物的機會就多了。","這也是充滿機會的一年，這也代表著「改變」，有可以脫胎換骨的契機，要好好把握，面對這些改變，要用睿智的眼光和心態來應對並從這些改變的經驗中成長＆體驗，享受，就可以創造出你想要的理想生活。"],n:"#5是名望年，會被看見，開心，開展，桃花年，是情慾年，是培養名聲的年。"},
+6:{p:"付出期、孕育期",c:"靛色",t:["這是一個無條件奉獻與付出的階段，就像在土裡冒出芽的幼苗需要更多的陽光，水和細心地照料，也是為了日後的收獲而付出。這是學習如何不自私的付出愛與溫暖的一年，但是想幫他人之前也要多花時間注意自己的健康和能力，此年有許多服務他人的機會，有被需要的感覺，相對的責任也會加重。"],n:"6是施肥年，去身體佈施，服務，會有貴人在裡面，也是劫財年（六親），可以把錢花在自己身上，也是尋根年（尋自己），孕育年。身體敏感的年，不能投資。若不好的關係，是結束年，若是好的關係是開始年，是學習身心有關的年，不能換工作，除非有人介紹，財在團體內。"},
+7:{p:"貴人期、重整期",c:"紫色",t:["這是重整自己下一步方向與選擇的機會年，為前六年所出的努力做一些微調與整頓，為了要讓面臨收獲期的生命豐碩的回報，要多花些時間去思考與收集更多的資訊，這一年的功課很重要。","此年容易搞孤僻，會想要一個人靜一靜，不想處在人群中，也因為想太多容易失眠，憂鬱或腦神經衰弱，對感情也有點患得患失。此年最好多接觸不同的人群或去參加有興趣的活動或專業課程或無償付出的愛心義工，新的格局也就會打開。"],n:"7是移栽年，也是孤獨年，修行年，智慧天啟年（常碰到人離職，需要冷靜），可進修，做法佈施，也是副業取財年、升官年，跟信仰有關。感情不好，因為孤，只想安靜。"},
+8:{p:"收穫期、結果期",c:"金色、粉紅色",t:["這是代表收穫的一年，特別是前面七年基礎打得好的人，在這一年會明顯感覺許多事情是之前所付出的努力有了回饋，運氣似乎也好轉，想要創業或有新點子的人可以好好利用8號流年。","不過走到8號流年也比較容易產生自私和貪念，特別是前七年過得比較不好的人，這時候會被沒達到目標的結果給逼急了，容易因為失去理智的判斷而做下錯誤的決定，導致更龐大的損失。"],n:"代表果實成熟，結滿果實與財有關，一般人會面臨＄的事情。8是因果數，不需要去求財，因為老天爺已經準備好了，會突然有一筆錢進來，但要做財佈施。"},
+9:{p:"休養期",c:"白色",t:["進入9號流年，經過了前8年的努力與付出換來了結果，可以好好靜下心來休息養生一下了，不管是微笑收割或含淚苦思，不管所得到的是好或壞，都要適可而止。","這一年很有可能是好壞參半的一年，因為正處在黑暗與黎明交會的一刻，是一個強烈轉變的時間點，心情可能會有些壓力或無力感，不管是健康，感情與金錢相關的事情都處在某種轉變的狀態…總之，再撐一下吧！","這一年最好不要做關鍵性的投資或重大決定，很容易判斷錯誤，這一年也是大愛年，心有餘力就多付出，耐心而沈穩的等著黎明曙光1號流年的到來。"],n:"蒂落的一年：就是一個「變」字，該結束的結束，不該結束的也結束，可以搬家，辦公室裝潢，要加入一新產品，是勞力付出年，貢獻智慧年，傳授年。"}};
+
+/* ===== 計算 ===== */
+function ds(s){return String(s).split("").reduce(function(a,c){return a+(+c)},0)}
+// 歸約鏈：28 → 10 → 1；只要大於 9 就繼續相加（不另外標示卓越數）
+function chain(n){var c=[n];while(n>9){n=ds(n);c.push(n)}return c}
+function lifeCode(y,m,d){var digits=String(y)+pad(m)+pad(d);var c=chain(ds(digits));return {digits:digits,chain:c,num:c[c.length-1]}}
+function flowYear(yr,m,d){var c=chain(ds(String(yr)+pad(m)+pad(d)));return c[c.length-1]}
+function pad(n){return (n<10?"0":"")+n}
+function $(i){return document.getElementById(i)}
+function kv(k,v){return '<dt>'+k+'</dt><dd>'+v+'</dd>'}
+// 顏色文字前加色塊
+var SW=[["粉紅","#f08fb0"],["寶藍","#3a3fa8"],["靛","#3a3fa8"],["紅","#d93b3b"],["橘","#ee8a2b"],["橙","#ee8a2b"],["黃","#e0b800"],["綠","#3d9a52"],["藍","#2f7ed8"],["紫","#8a4fc4"],["金","#c9962b"],["白","#ffffff"]];
+function sw(text){var s=text,out=[];SW.forEach(function(c){if(s.indexOf(c[0])>-1){if(out.indexOf(c[1])<0)out.push(c[1]);s=s.split(c[0]).join("")}});return out.map(function(h){return '<span class="sw" style="background:'+h+'"></span>'}).join("")}
+function tag(label,color){return '<span class="tag">'+sw(color)+label+'：'+color+'</span>'}
+function oils(k,lab,open){var o=O[k];return '<details class="oil"'+(open?' open':'')+'><summary>'+lab+'：#'+k+' '+o.name+'建議用油（'+o.e+'）</summary><ul>'+o.l.map(function(x){return '<li><b>'+x[0]+'</b> <span class="code">'+x[1]+'</span>　'+x[2]+'</li>'}).join('')+'</ul></details>'}
+function rings(n){ // 數字出現 n 次 → n 個同心圈
+  if(!n)return "";var s=[];for(var i=1;i<n;i++){s.push("0 0 0 "+(i*4-2)+"px var(--card)","0 0 0 "+(i*4)+"px var(--ac)")}
+  return "border:2px solid var(--ac);"+(s.length?"box-shadow:"+s.join(",")+";":"")}
+function cell(k,n){return '<div class="cell'+(n?' on':'')+'" aria-label="數字'+k+(n?'出現'+n+'次':'沒有出現')+'"><div class="d" style="'+rings(n)+'">'+k+'</div></div>'}
+
+var now=new Date();
+$("d").max=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+
+$("f").addEventListener("submit",function(e){
+e.preventDefault();
+var p=$("d").value.split("-");if(p.length<3)return;
+var y=+p[0],m=+p[1],dd=+p[2];
+var r=lifeCode(y,m,dd),life=r.num,n=N[life];
+var cnt={};for(var i=0;i<=9;i++)cnt[i]=0;
+r.digits.split("").forEach(function(x){cnt[x]++});
+
+// 命數
+$("life").innerHTML='<h2>你的生命密碼</h2><div class="big"><div class="num'+(life==9?' white':'')+'" style="background:'+n.hex+'">'+life+'</div><div class="who"><b>'+life+' 號人 · '+n.name+'</b><div>'+n.title+'</div><div class="chain">'+p[0]+'/'+p[1]+'/'+p[2]+' = '+r.chain.join('/')+'</div></div></div><dl class="kv">'+kv("象徵符號",D[life].sym)+kv("個性",D[life].per)+kv("口號",D[life].slogan)+kv("六大表徵",n.six)+kv("正面心性",D[life].pos)+kv("負面心性",D[life].neg)+kv("特質",D[life].trait)+(D[life].lesson?kv("人生課題",D[life].lesson):"")+kv("適合職業",D[life].job)+'</dl>'+tag('幸運顏色',n.color)+oils(life,'命數',false)+'<div class="share" id="shareMe"></div>';
+shareBar($("shareMe"),"分享我的結果","我是生命密碼 "+life+" 號人・"+n.name+"（"+n.title+"）！你是幾號人？來算算看：");
+
+// 九宮格 1 4 7 / 2 5 8 / 3 6 9
+var g="";[[1,4,7],[2,5,8],[3,6,9]].forEach(function(row){row.forEach(function(k){g+=cell(k,cnt[k])})});
+$("grid").innerHTML=g;
+$("zero").innerHTML=cell(0,cnt[0]);
+
+// 天賦連線
+var has=function(s){return s.split("").every(function(k){return cnt[k]>0})};
+var ls=L.filter(function(l){return has(l[0])});
+$("lines").innerHTML=ls.length?'<ul class="list">'+ls.map(function(l){return '<li><span class="pill">'+l[0]+'</span><b>'+l[1]+'</b><span class="kind">'+(l[0].length==3?'大連線':'小連線')+'</span><br>'+l[2]+'<br><span class="mu">'+l[3]+'</span></li>'}).join('')+'</ul>':'<p class="mu">沒有形成連線。</p>';
+
+// 缺數
+var miss=[];for(var k=1;k<=9;k++)if(!cnt[k])miss.push(k);if(!cnt[0])miss.push(0);
+$("miss").innerHTML=miss.length?'<ul class="list">'+miss.map(function(k){return '<li><span class="pill">缺 '+k+'</span>'+M[k][0]+(M[k][1]?'<br>'+tag('補強色彩',M[k][1]):'')+'</li>'}).join('')+'</ul>':'<p>0 到 9 都有，沒有缺數。</p>';
+
+// 隱形連線：整條三個數字都缺
+var pl=Object.keys(P).filter(function(s){return s.split("").every(function(x){return !cnt[x]})});
+$("plane").style.display=pl.length?"block":"none";
+$("planeb").innerHTML='<ul class="list">'+pl.map(function(s){return '<li><span class="pill">'+s+'</span><b>'+P[s][0]+'</b><br>'+P[s][1]+'</li>'}).join('')+'</ul>';
+
+// 流年：生日前用前一年，生日當天起用今年
+var t=new Date(),ty=t.getFullYear(),tm=t.getMonth()+1,td=t.getDate();
+var passed=tm>m||(tm==m&&td>=dd);
+var fy=passed?ty:ty-1;
+var f1=flowYear(fy,m,dd),f2=flowYear(fy+1,m,dd);
+function box(yr,k,lab){var f=F[k];return '<div class="flow"><h3>'+lab+'：流年 '+k+'（'+f.p+'）</h3><div class="when">'+yr+'/'+pad(m)+'/'+pad(dd)+' 起　'+yr+'+'+m+'+'+dd+' → '+chain(ds(String(yr)+pad(m)+pad(dd))).join('/')+'</div>'+f.t.map(function(x){return '<p>'+x+'</p>'}).join('')+'<p class="mu">'+f.n+'</p>'+FA[k].map(function(a){return '<div class="fa"><b>'+a[0]+'｜'+a[1]+'</b><br>'+a[2]+(a[0]=="感情"?'<br><span class="mu">'+LOVE_NOTE+'</span>':'')+'</div>'}).join('')+tag('流年幸運顏色',f.c)+'</div>'}
+$("flow").innerHTML='<h2>流年</h2><p class="mu" style="margin:0">今天是 '+ty+'/'+pad(tm)+'/'+pad(td)+'，'+(passed?'今年生日已過，用今年 '+ty:'今年生日還沒到，用前一年 '+(ty-1))+' 計算。</p>'+box(fy,f1,'目前')+box(fy+1,f2,'下一年');
+
+// 補強順序：先補缺數，再補流年
+var mc=miss.filter(function(k){return k&&M[k][1]}).map(function(k){return '缺 '+k+' 補 '+M[k][1]});
+var step2=cnt[f1]?'目前走流年 '+f1+'，本命已經有 '+f1+'，所以以補缺數為主。':'目前走流年 '+f1+'，補流年幸運顏色：'+F[f1].c+'。';
+$("boost").innerHTML='<h2>補強順序（色彩＆精油）</h2><ol class="steps"><li><b>先補缺數</b>：'+(mc.length?mc.join('；'):'1 到 9 都有，沒有缺數需要補。')+miss.filter(function(k){return k}).map(function(k){return oils(k,'補缺 '+k,false)}).join('')+'</li><li><b>再補流年</b>：'+step2+oils(f1,'流年 '+f1,false)+'<p class="mu" style="margin:4px 0 0">流年建議用油：可加強流年的力道和流暢度。</p></li></ol><p class="mu">精油鍊內可以滴入自己喜歡的精油，帶來開心喜悅的心情；也可以依照每個號數的代表意義，搭配精油滴入，來補強欠缺的能量，調整負面情緒讓人生更幸福圓滿。</p><p class="src">簡報原文：補充能量的優先順序：1. 補缺數 2. 補流年／缺數。例：流年走8就補金，若本命已經有8，就補缺數。</p>';
+
+var res=$("res");res.classList.remove("show");void res.offsetWidth;res.classList.add("show");
+$("life").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+// 分享：手機原生分享、LINE、Facebook、複製連結（只分享命數，不包含生日）
+function pageUrl(){return location.href.split("#")[0].split("?")[0]}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1800)}
+function copyText(s){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s);return new Promise(function(ok,no){var a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")?ok():no()}catch(e){no(e)}document.body.removeChild(a)})}
+function shareBar(el,label,text){
+  var url=pageUrl(),h='<span>'+label+'</span>';
+  if(navigator.share)h+='<button type="button" class="sb" data-a="native">⤴ 分享</button>';
+  h+='<a class="sb" target="_blank" rel="noopener" href="https://line.me/R/share?text='+encodeURIComponent(text+" "+url)+'"><i style="background:#06c755">L</i>LINE</a>';
+  h+='<a class="sb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'"><i style="background:#1877f2">f</i>Facebook</a>';
+  h+='<button type="button" class="sb" data-a="copy">🔗 複製連結</button>';
+  el.innerHTML=h;
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.a==="native")navigator.share({title:"生命密碼計算器",text:text,url:url}).catch(function(){});
+    if(b.dataset.a==="copy")copyText(text+" "+url).then(function(){toast("已複製連結")},function(){toast("無法複製，請手動複製網址")})}}
+shareBar($("shareSite"),"分享這個網站","生命密碼計算器：輸入生日，看見你的命數、天賦連線與流年");
+
+// 淺色／深色切換：自動 → 淺色 → 深色
+(function(){var b=$("theme"),root=document.documentElement,order=["auto","light","dark"],lab={auto:"◐ 自動",light:"☀ 淺色",dark:"☾ 深色"};
+function cur(){return root.getAttribute("data-theme")||"auto"}
+function show(){b.textContent=lab[cur()]}
+b.addEventListener("click",function(){var nx=order[(order.indexOf(cur())+1)%3];if(nx==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",nx);try{if(nx==="auto")localStorage.removeItem("lc-theme");else localStorage.setItem("lc-theme",nx)}catch(e){}show()});
+show()})();
+</script>
+</body>
+</html>
